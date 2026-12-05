@@ -14,7 +14,6 @@ type Props = {
 export const INPUT_CAP = 78;
 export const INPUT_DIAMOND = 14;
 
-// The message box ALWAYS uses the same SVG (Shape 8: the heraldic banner container) regardless of mode
 const MESSAGE_BOX_SHAPE: StretchShape =
   STRETCH_SHAPES.find((s) => s.id === 8) ?? STRETCH_SHAPES[7];
 
@@ -31,7 +30,7 @@ export function InputFrame({ w, h, focused, busy, maxCapScale }: Props) {
       glow={focused || busy}
       showBackdrop={true}
       backdropOpacity={0.94}
-      className="transition-all duration-300"
+      className="transition-[opacity,filter] duration-200"
       maxCapScale={maxCapScale}
       stretchY
     />

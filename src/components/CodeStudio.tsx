@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useMemo, type ChangeEvent } from "react";
 import { wrapCodeInDaiSandboxedHtml } from "../lib/designSystemTemplate";
 import { cn } from "../utils/cn";
-import { Plate } from "./frames/Plate";
 
 type Props = {
   open: boolean;
@@ -12,17 +11,17 @@ type Props = {
 };
 
 const DEFAULT_STARTER_CODE = `<div class="dai-card" style="max-width: 540px; margin: 2rem auto; text-align: center;">
-  <div class="dai-badge">✦ Sovereign Prototype</div>
-  <h1 style="margin: 1rem 0 0.5rem;">Ornate Architecture</h1>
+  <div class="dai-badge">Prototype</div>
+  <h1 style="margin: 1rem 0 0.5rem;">Code Studio</h1>
   <p style="margin-bottom: 1.5rem;">
-    Experience real-time interactive development within D'Ai's regal design philosophy.
+    Edit HTML, CSS, and JavaScript here to see changes render live.
   </p>
   <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
-    <button class="dai-btn" onclick="alert('Salutations from D\\'Ai Studio!')">
-      Execute
+    <button class="dai-btn" onclick="console.log('Executed from D\\'Ai Studio')">
+      Run action
     </button>
-    <button class="dai-btn dai-btn-secondary" onclick="document.body.style.background = document.body.style.background === 'rgb(35, 34, 32)' ? '#1c1b1a' : '#232220'">
-      Toggle Mood
+    <button class="dai-btn dai-btn-secondary" onclick="document.body.style.background = document.body.style.background === 'rgb(30, 28, 25)' ? '#161513' : '#1e1c19'">
+      Toggle surface
     </button>
   </div>
 </div>`;
@@ -41,14 +40,12 @@ export function CodeStudio({ open, onClose, initialCode, title = "Code Studio", 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const lineNumbersRef = useRef<HTMLDivElement>(null);
 
-  // Sync initial code when opened
   useEffect(() => {
     if (initialCode) {
       setCode(initialCode);
     }
   }, [initialCode]);
 
-  // Inject console interceptor into iframe so logs appear in studio
   const sandboxedHtml = useMemo(() => {
     const raw = wrapCodeInDaiSandboxedHtml(code);
     const consoleInterceptor = `
@@ -86,7 +83,6 @@ export function CodeStudio({ open, onClose, initialCode, title = "Code Studio", 
     };
   }, [sandboxedHtml]);
 
-  // Listen for iframe logs
   useEffect(() => {
     const handleMsg = (e: MessageEvent) => {
       if (e.data?.type === "dai:studio-log") {
@@ -100,16 +96,13 @@ export function CodeStudio({ open, onClose, initialCode, title = "Code Studio", 
     return () => window.removeEventListener("message", handleMsg);
   }, []);
 
-  // Sync textarea scroll with line numbers
   const handleScroll = () => {
     if (textareaRef.current && lineNumbersRef.current) {
       lineNumbersRef.current.scrollTop = textareaRef.current.scrollTop;
     }
   };
 
-  const lineCount = useMemo(() => {
-    return code.split("\n").length;
-  }, [code]);
+  const lineCount = useMemo(() => code.split("\n").length, [code]);
 
   if (!open) return null;
 
@@ -135,12 +128,10 @@ export function CodeStudio({ open, onClose, initialCode, title = "Code Studio", 
     }
   };
 
-  // Upload handler using Groq Vision API or Code file parser
   const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // 1. Text/Code file upload (.html, .js, .css, .json, .ts, etc.)
     if (file.type.startsWith("text/") || /\.(html|htm|js|jsx|ts|tsx|css|json|svg)$/i.test(file.name)) {
       try {
         const text = await file.text();
@@ -150,15 +141,17 @@ export function CodeStudio({ open, onClose, initialCode, title = "Code Studio", 
           { type: "log", text: `Loaded file: ${file.name}`, time: new Date().toLocaleTimeString() },
         ]);
       } catch (err: any) {
-        alert("Failed to read code file: " + err.message);
+        setLogs((prev) => [
+          ...prev,
+          { type: "error", text: `Unable to read file: ${err.message}`, time: new Date().toLocaleTimeString() },
+        ]);
       }
       return;
     }
 
-    // 2. Image upload: Send to Groq Vision for UI recreation
     if (file.type.startsWith("image/")) {
       setIsUploading(true);
-      setUploadStatus("Analyzing mockup image with Groq Vision…");
+      setUploadStatus("Analyzing mockup image…");
 
       try {
         const reader = new FileReader();
@@ -167,7 +160,7 @@ export function CodeStudio({ open, onClose, initialCode, title = "Code Studio", 
 
           try {
             const visionPrompt = `You are D'Ai Studio. Analyze this user-uploaded mockup, wireframe, or design image.
-Generate complete, production-grade, self-contained HTML, CSS, and JavaScript that faithfully implements this design, using D'Ai's regal ornate design philosophy.
+Generate complete, production-grade, self-contained HTML, CSS, and JavaScript that faithfully implements this design.
 Output ONLY the clean HTML document inside a \`\`\`html code block. No unnecessary pleasantries.`;
 
             const res = await fetch("/api/chat", {
@@ -190,15 +183,13 @@ Output ONLY the clean HTML document inside a \`\`\`html code block. No unnecessa
             });
 
             if (!res.ok) {
-              throw new Error(`Groq Vision API returned HTTP ${res.status}`);
+              throw new Error(`Vision API returned HTTP ${res.status}`);
             }
 
             const data = await res.json();
             const choiceContent =
-              data.choices?.[0]?.message?.content ||
-              (typeof data === "string" ? data : "");
+              data.choices?.[0]?.message?.content || (typeof data === "string" ? data : "");
 
-            // Extract code block
             const codeMatch = choiceContent.match(/```(?:html|htm|xml)?\s*([\s\S]*?)```/i);
             const extractedCode = codeMatch ? codeMatch[1].trim() : choiceContent.trim();
 
@@ -208,7 +199,7 @@ Output ONLY the clean HTML document inside a \`\`\`html code block. No unnecessa
                 ...prev,
                 {
                   type: "log",
-                  text: `Groq Vision successfully generated code from ${file.name}`,
+                  text: `Generated code from ${file.name}`,
                   time: new Date().toLocaleTimeString(),
                 },
               ]);
@@ -218,8 +209,12 @@ Output ONLY the clean HTML document inside a \`\`\`html code block. No unnecessa
               onSendToChat(`[UPLOADED_IMAGE: ${dataUrl}]\nRecreated this design in Code Studio.`);
             }
           } catch (apiErr: any) {
-            console.error("Groq Vision Upload Error:", apiErr);
-            alert("Groq Vision processing failed: " + apiErr.message);
+            console.error("Vision Upload Error:", apiErr);
+            setLogs((prev) => [
+              ...prev,
+              { type: "error", text: `Vision processing failed: ${apiErr.message}`, time: new Date().toLocaleTimeString() },
+            ]);
+            setShowLogs(true);
           } finally {
             setIsUploading(false);
             setUploadStatus("");
@@ -229,208 +224,190 @@ Output ONLY the clean HTML document inside a \`\`\`html code block. No unnecessa
       } catch (err: any) {
         setIsUploading(false);
         setUploadStatus("");
-        alert("File reading failed: " + err.message);
+        setLogs((prev) => [
+          ...prev,
+          { type: "error", text: `File reading failed: ${err.message}`, time: new Date().toLocaleTimeString() },
+        ]);
+        setShowLogs(true);
       }
     }
   };
 
   return (
     <>
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 z-40 bg-black/60 transition-opacity duration-300"
+        className="fixed inset-0 z-40 bg-[var(--bg-overlay)] backdrop-blur-[2px] transition-opacity duration-200"
         onClick={onClose}
+        aria-hidden="true"
       />
 
-      {/* Main Drawer with Left-Sidebar Double Concentric Rails */}
-      <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-[920px] pb-[env(safe-area-inset-bottom)] drop-shadow-[0_0_60px_rgba(0,0,0,.7)] transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)]">
-        {/* Gilded SVG plate from the frame kit */}
-        <Plate variant="text" className="flex h-full w-full flex-col">
-
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="overscroll-contain fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-full max-w-[920px] flex-col border-l border-[var(--border-default)] bg-[var(--bg-surface)] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-[-12px_0_48px_rgba(0,0,0,0.65)]"
+      >
         {/* Header Bar */}
-        <div className="relative flex flex-wrap items-center justify-between gap-4 px-8 pt-7 pb-3">
-          <div className="flex items-center gap-3">
-            <span className="text-xl text-gold">✦</span>
-            <div>
-              <h2 className="font-display text-[26px] md:text-[28px] text-cream leading-tight">
-                {title}
-              </h2>
-              <p className="font-body text-[13px] text-muted italic">
-                Sovereign Sandbox Preview & Full-Freedom Code Studio
-              </p>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-3.5">
+          <div>
+            <h2 className="font-display text-[24px] leading-tight text-cream">{title}</h2>
+            <p className="font-sans text-[12.5px] text-[var(--text-muted)]">
+              Live HTML, CSS, and JavaScript sandbox
+            </p>
           </div>
 
-          {/* View Switcher: Split | Editor | Sandbox */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center rounded border border-gold/30 bg-black/40 p-0.5 font-body">
-              <button
-                type="button"
-                onClick={() => setActiveTab("split")}
-                className={cn(
-                  "cursor-pointer rounded px-3 py-1 font-display text-[12px] uppercase tracking-[0.14em] transition-colors",
-                  activeTab === "split" ? "bg-gold/20 text-cream font-semibold shadow-sm" : "text-muted hover:text-cream",
-                )}
-              >
-                Split
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("editor")}
-                className={cn(
-                  "cursor-pointer rounded px-3 py-1 font-display text-[12px] uppercase tracking-[0.14em] transition-colors",
-                  activeTab === "editor" ? "bg-gold/20 text-cream font-semibold shadow-sm" : "text-muted hover:text-cream",
-                )}
-              >
-                Editor
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("preview")}
-                className={cn(
-                  "cursor-pointer rounded px-3 py-1 font-display text-[12px] uppercase tracking-[0.14em] transition-colors",
-                  activeTab === "preview" ? "bg-gold/20 text-cream font-semibold shadow-sm" : "text-muted hover:text-cream",
-                )}
-              >
-                Sandbox
-              </button>
+          <div className="flex items-center gap-2.5">
+            <div
+              role="tablist"
+              aria-label="Studio layout"
+              className="flex items-center rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--bg-code)] p-0.5 font-sans"
+            >
+              {(["split", "editor", "preview"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={cn(
+                    "dai-press cursor-pointer rounded-[4px] px-3 py-1 text-[12.5px] font-medium capitalize",
+                    activeTab === tab
+                      ? "bg-gold/20 text-cream"
+                      : "text-[var(--text-muted)] hover:text-cream",
+                  )}
+                >
+                  {tab === "preview" ? "Sandbox" : tab}
+                </button>
+              ))}
             </div>
 
             <button
               type="button"
               onClick={onClose}
               aria-label="Close Code Studio"
-              className="cursor-pointer text-gold/70 transition-colors hover:text-cream p-1"
+              className="dai-press flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--radius-sm)] text-cream/65 hover:bg-white/[.07] hover:text-cream"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
             </button>
           </div>
         </div>
 
-        {/* Gradient Faded Divider */}
-        <div className="relative mx-8 h-px bg-gradient-to-r from-gold/60 via-gold/20 to-transparent" />
-
-        {/* Toolbar: Upload, Run, Preview Link, Logs, Copy, Download */}
-        <div className="relative flex flex-wrap items-center justify-between gap-3 px-8 py-2.5 bg-black/20">
+        {/* Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-code)] px-5 py-2.5 font-sans">
           <div className="flex flex-wrap items-center gap-2">
-            {/* Upload Button */}
             <input
               ref={fileInputRef}
               type="file"
               accept="image/*,.html,.js,.jsx,.ts,.tsx,.css,.json"
               onChange={handleFileUpload}
               className="hidden"
+              aria-hidden="true"
+              tabIndex={-1}
             />
             <button
               type="button"
               disabled={isUploading}
               onClick={() => fileInputRef.current?.click()}
-              title="Upload design image (Groq Vision) or source code"
-              className="flex cursor-pointer items-center gap-1.5 rounded-sm border border-gold/40 bg-gold/10 px-3 py-1 font-display text-[12px] uppercase tracking-[0.14em] text-cream transition-all hover:border-gold hover:bg-gold/20 active:scale-95 disabled:opacity-50"
+              className="dai-press inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-xs)] border border-[var(--border-default)] bg-gold/12 px-3 text-[12.5px] font-medium text-cream hover:border-[var(--border-strong)] hover:bg-gold/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
               </svg>
-              <span>{isUploading ? "Analyzing…" : "Upload (Groq)"}</span>
+              <span>{isUploading ? "Analyzing…" : "Upload file"}</span>
             </button>
 
-            {/* Run / Refresh */}
             <button
               type="button"
               onClick={handleRefresh}
-              title="Re-execute in Sandbox"
-              className="flex cursor-pointer items-center gap-1.5 rounded-sm border border-gold/30 bg-black/40 px-3 py-1 font-display text-[12px] uppercase tracking-[0.14em] text-gold-2 hover:border-gold hover:bg-gold/10 hover:text-cream"
+              className="dai-press inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[12.5px] font-medium text-cream/85 hover:border-[var(--border-default)] hover:text-cream"
             >
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
               </svg>
               <span>Run</span>
             </button>
 
-            {/* Standalone Browser Tab Preview Link */}
             {previewBlobUrl && (
               <a
                 href={previewBlobUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Launch live preview website in standalone browser tab"
-                className="flex items-center gap-1.5 rounded-sm border border-gold/55 bg-gold/20 px-3 py-1 font-display text-[12px] uppercase tracking-[0.14em] text-[#fff6e0] transition-all hover:border-gold hover:bg-gold/35 active:scale-95 shadow-[0_0_10px_rgba(201,168,106,0.25)]"
+                className="dai-press inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-xs)] border border-[var(--border-default)] bg-gold/15 px-3 text-[12.5px] font-medium text-cream hover:border-[var(--border-strong)] hover:bg-gold/25"
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+                <span>Open tab</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
                   <polyline points="15 3 21 3 21 9" />
                   <line x1="10" y1="14" x2="21" y2="3" />
                 </svg>
-                <span>Preview Link ↗</span>
               </a>
             )}
 
-            {/* Logs Toggle */}
             <button
               type="button"
               onClick={() => setShowLogs(!showLogs)}
+              aria-expanded={showLogs}
               className={cn(
-                "flex cursor-pointer items-center gap-1.5 rounded-sm border px-2.5 py-1 font-display text-[12px] uppercase tracking-wider transition-colors",
+                "dai-press inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[var(--radius-xs)] border px-2.5 text-[12.5px] font-medium",
                 showLogs
-                  ? "border-gold bg-gold/25 text-cream"
-                  : "border-gold/25 text-muted hover:border-gold/50 hover:text-cream",
+                  ? "border-[var(--border-strong)] bg-gold/20 text-cream"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-default)] hover:text-cream",
               )}
             >
-              <span className="font-mono text-[10px]">&gt;_</span>
-              <span>Logs ({logs.length})</span>
+              <span className="font-mono text-[11px]" aria-hidden="true">
+                &gt;_
+              </span>
+              <span className="tabular-nums">Console ({logs.length})</span>
             </button>
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Copy */}
             <button
               type="button"
               onClick={handleCopy}
-              className="flex cursor-pointer items-center gap-1 rounded-sm border border-gold/25 bg-black/30 px-3 py-1 font-body text-[12.5px] text-gold-2 hover:border-gold hover:bg-gold/10 hover:text-cream active:scale-95"
+              className="dai-press inline-flex h-8 cursor-pointer items-center rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[12.5px] text-cream/85 hover:border-[var(--border-default)] hover:text-cream"
             >
-              {copied ? "Copied!" : "Copy"}
+              {copied ? "Copied" : "Copy"}
             </button>
-
-            {/* Download */}
             <button
               type="button"
               onClick={handleDownload}
-              className="flex cursor-pointer items-center gap-1 rounded-sm border border-gold/25 bg-black/30 px-3 py-1 font-body text-[12.5px] text-gold-2 hover:border-gold hover:bg-gold/10 hover:text-cream active:scale-95"
+              className="dai-press inline-flex h-8 cursor-pointer items-center rounded-[var(--radius-xs)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[12.5px] text-cream/85 hover:border-[var(--border-default)] hover:text-cream"
             >
               Download
             </button>
           </div>
         </div>
 
-        {/* Uploading Status Banner */}
         {isUploading && (
-          <div className="flex items-center gap-3 border-y border-gold/30 bg-gold/10 px-8 py-2 text-gold-2">
-            <span className="font-display italic text-[14px]">{uploadStatus}</span>
+          <div role="status" className="border-b border-[var(--border-default)] bg-gold/10 px-5 py-2 font-sans text-[13px] text-gold-2">
+            {uploadStatus}
           </div>
         )}
 
-        {/* Main Studio Body: Editor & Preview Panes */}
-        <div className="relative flex flex-1 flex-col overflow-hidden md:flex-row mx-6 my-3 rounded border border-gold/25 bg-[#141312]">
-          {/* Editor Pane with Line Numbers Gutter */}
+        {/* Main Panes */}
+        <div className="mx-4 my-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-code)] md:flex-row">
           {(activeTab === "split" || activeTab === "editor") && (
             <div
               className={cn(
-                "relative flex flex-col border-b border-gold/20 bg-[#121110] md:border-b-0 md:border-r",
+                "relative flex min-h-0 flex-col border-b border-[var(--border-subtle)] md:border-b-0 md:border-r",
                 activeTab === "split" ? "h-1/2 w-full md:h-full md:w-1/2" : "h-full w-full",
               )}
             >
-              <div className="flex items-center justify-between border-b border-gold/20 bg-black/40 px-4 py-2 font-display text-[12px] uppercase tracking-wider text-muted">
-                <span className="text-gold-2 font-semibold">Source Code Editor</span>
-                <span className="font-mono text-[11px] text-gold/70">{lineCount} lines • {code.length} chars</span>
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-sans text-[12px]">
+                <span className="font-medium text-cream">Source editor</span>
+                <div className="tabular-nums flex items-center gap-3 font-mono text-[11.5px] text-[var(--text-muted)]">
+                  <span>{lineCount} lines</span>
+                  <span>{code.length} chars</span>
+                </div>
               </div>
 
-              <div className="relative flex flex-1 overflow-hidden">
-                {/* Line Numbers Gutter */}
+              <div className="relative flex min-h-0 flex-1 overflow-hidden">
                 <div
                   ref={lineNumbersRef}
-                  className="w-12 shrink-0 select-none overflow-hidden border-r border-gold/15 bg-black/40 py-3 text-right font-mono text-[13px] leading-[1.65] text-muted/50 pr-2.5"
+                  className="tabular-nums w-12 shrink-0 select-none overflow-hidden border-r border-[var(--border-subtle)] bg-[var(--bg-surface)]/40 py-3 pr-2.5 text-right font-mono text-[13px] leading-[1.65] text-[var(--text-muted)]/60"
                   aria-hidden="true"
                 >
                   {Array.from({ length: lineCount }).map((_, i) => (
@@ -438,84 +415,79 @@ Output ONLY the clean HTML document inside a \`\`\`html code block. No unnecessa
                   ))}
                 </div>
 
-                {/* Textarea Editor */}
                 <textarea
                   ref={textareaRef}
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   onScroll={handleScroll}
                   spellCheck={false}
-                  className="scroll-gold h-full w-full resize-none bg-transparent p-3 font-mono text-[13px] leading-[1.65] text-[#f4edd9] outline-none selection:bg-gold/30"
-                  placeholder="Paste or write HTML/CSS/JS code here…"
+                  aria-label="Source code editor"
+                  className="scroll-gold overscroll-contain h-full w-full resize-none bg-transparent p-3 font-mono text-[13px] leading-[1.65] text-[#f4edd9] outline-none focus-visible:outline-none"
+                  placeholder="Paste or write HTML, CSS, or JavaScript here…"
                 />
               </div>
             </div>
           )}
 
-          {/* Sandbox Live Preview Pane */}
           {(activeTab === "split" || activeTab === "preview") && (
             <div
               className={cn(
-                "relative flex flex-col bg-[#1c1b1a]",
+                "relative flex min-h-0 flex-col bg-[var(--bg-canvas)]",
                 activeTab === "split" ? "h-1/2 w-full md:h-full md:w-1/2" : "h-full w-full",
               )}
             >
-              {/* Browser Faux Chrome Bar */}
-              <div className="flex items-center justify-between border-b border-gold/20 bg-black/40 px-4 py-2 font-display text-[12px] uppercase tracking-wider text-muted">
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full bg-rose-500/80" />
-                    <span className="h-2 w-2 rounded-full bg-amber-500/80" />
-                    <span className="h-2 w-2 rounded-full bg-emerald-500/80" />
-                  </div>
-                  <span className="ml-2 font-mono text-[11px] text-muted/80 truncate max-w-[220px]">
-                    dai://studio.preview
-                  </span>
-                </div>
-                <span className="flex items-center gap-1.5 text-emerald-400 text-[11px] font-mono">
-                  Active Sandbox
-                </span>
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-sans text-[12px]">
+                <span className="font-medium text-cream">Live sandbox</span>
+                <span className="font-mono text-[11.5px] text-[var(--status-success)]">Ready</span>
               </div>
 
-              <div className="relative flex-1">
+              <div className="relative min-h-0 flex-1">
                 <iframe
                   ref={iframeRef}
                   srcDoc={sandboxedHtml}
                   title="D'Ai Code Studio Preview"
                   sandbox="allow-scripts allow-forms allow-modals allow-popups"
-                  className="h-full w-full border-0 bg-[#1c1b1a]"
+                  className="h-full w-full border-0 bg-[var(--bg-canvas)]"
                 />
               </div>
             </div>
           )}
         </div>
 
-        {/* Expandable Console Logs Drawer */}
+        {/* Console Logs Drawer */}
         {showLogs && (
-          <div className="relative mx-6 mb-4 max-h-48 rounded border border-gold/25 bg-black/90 p-3 font-mono text-[12px]">
-            <div className="mb-2 flex items-center justify-between border-b border-gold/20 pb-1 text-[11px] uppercase tracking-wider text-gold-2">
-              <span>Sandbox Console Output</span>
+          <div className="mx-4 mb-3 max-h-44 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-code)] p-3 font-mono text-[12px]">
+            <div className="mb-2 flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5 font-sans text-[12px]">
+              <span className="font-medium text-cream">Console output</span>
               <button
                 type="button"
                 onClick={() => setLogs([])}
-                className="text-muted hover:text-cream cursor-pointer text-xs"
+                className="dai-press cursor-pointer text-[12px] text-[var(--text-muted)] hover:text-cream"
               >
                 Clear
               </button>
             </div>
-            <div className="scroll-gold max-h-32 space-y-1 overflow-y-auto">
+            <div className="scroll-gold overscroll-contain max-h-28 space-y-1 overflow-y-auto">
               {logs.length === 0 ? (
-                <div className="italic text-muted/60">No console outputs yet.</div>
+                <div className="font-sans text-[12.5px] text-[var(--text-muted)]">
+                  No console messages yet.
+                </div>
               ) : (
                 logs.map((l, idx) => (
                   <div
                     key={idx}
                     className={cn(
-                      "flex items-start gap-2",
-                      l.type === "error" ? "text-rose-400" : l.type === "warn" ? "text-amber-300" : "text-[#dcd0b3]",
+                      "flex items-start gap-2.5",
+                      l.type === "error"
+                        ? "text-[var(--status-danger)]"
+                        : l.type === "warn"
+                          ? "text-[var(--status-warn)]"
+                          : "text-[var(--text-secondary)]",
                     )}
                   >
-                    <span className="text-[10px] text-muted">{l.time}</span>
+                    <span className="tabular-nums shrink-0 text-[11px] text-[var(--text-muted)]">
+                      {l.time}
+                    </span>
                     <span className="flex-1 break-all">{l.text}</span>
                   </div>
                 ))
@@ -523,7 +495,6 @@ Output ONLY the clean HTML document inside a \`\`\`html code block. No unnecessa
             </div>
           </div>
         )}
-        </Plate>
       </aside>
     </>
   );
