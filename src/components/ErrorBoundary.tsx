@@ -26,13 +26,13 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-screen w-screen flex-col items-center justify-center bg-[#1c1b1a] px-6 text-center text-[#efe3c6]">
-          <div className="max-w-md rounded-lg border border-[#c9a86a]/40 bg-[#151413] p-8 shadow-[0_0_24px_rgba(201,168,106,0.2)]">
-            <h1 className="font-display text-3xl italic tracking-wide text-[#efe3c6]">
-              A moment of stillness.
+        <div className="flex min-h-[100dvh] w-full flex-col items-center justify-center bg-[var(--bg-canvas)] px-5 text-center text-[var(--text-primary)]">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-7 text-left">
+            <h1 className="font-display text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              Something went wrong
             </h1>
-            <p className="mt-3 font-body text-sm text-[#8f8574]">
-              An unexpected disturbance occurred in the rendering stream.
+            <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
+              An unexpected error interrupted the workspace view. Reloading restores your saved chats.
             </p>
             <button
               type="button"
@@ -40,9 +40,9 @@ export class ErrorBoundary extends Component<Props, State> {
                 this.setState({ hasError: false, error: null });
                 window.location.reload();
               }}
-              className="mt-6 cursor-pointer rounded border border-[#c9a86a] bg-[#c9a86a]/15 px-6 py-2 font-display text-lg text-[#fff3d6] transition-all hover:bg-[#c9a86a]/30 active:scale-95"
+              className="btn-press mt-5 inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-[14.5px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
             >
-              Restore D’Ai
+              Reload D’Ai
             </button>
           </div>
         </div>

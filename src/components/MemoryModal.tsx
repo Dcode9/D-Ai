@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Plate } from "./frames/Plate";
 import { getMemory, addMemoryFact, removeMemoryFact, clearMemory } from "../lib/memory";
 
 type Props = {
@@ -36,69 +35,89 @@ export function MemoryModal({ open, onClose }: Props) {
   };
 
   const handleClear = () => {
-    if (window.confirm("Are you sure you wish to clear all remembered personal facts?")) {
+    if (window.confirm("Clear all remembered personal facts?")) {
       clearMemory();
       setFacts([]);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Dark glass backdrop */}
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dai-memory-title"
+    >
       <div
-        className="absolute inset-0 bg-black/75 transition-opacity"
+        className="absolute inset-0 bg-[var(--bg-scrim)]"
         onClick={onClose}
+        aria-hidden="true"
       />
 
-      {/* Ornate Modal Frame */}
-      <Plate variant="text" className="flex w-full max-w-[500px] flex-col max-h-[88vh] p-7 drop-shadow-[0_12px_48px_rgba(0,0,0,0.85)] sm:p-10">
-
-        {/* Header */}
-        <div className="relative mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div>
-              <h2 className="font-display text-[22px] tracking-[0.06em] text-cream">Personal Memory</h2>
-              <p className="font-body text-[12px] text-muted">
-                {facts.length} {facts.length === 1 ? "fact" : "facts"} remembered across sessions
-              </p>
-            </div>
+      <div className="dai-enter relative flex max-h-[88vh] w-full max-w-[520px] flex-col rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-overlay)]">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h2
+              id="dai-memory-title"
+              className="font-display text-[20px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]"
+            >
+              Personal memory
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+              <span className="tabular-nums font-mono">{facts.length}</span>{" "}
+              {facts.length === 1 ? "fact" : "facts"} saved across sessions
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-full p-1 text-gold/60 transition-colors hover:text-cream"
-            aria-label="Close modal"
+            className="btn-press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]"
+            aria-label="Close personal memory"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
               <path d="M18 6L6 18M6 6l12 12" />
             </svg>
           </button>
         </div>
 
-        {/* Add Fact Form */}
-        <form onSubmit={handleAdd} className="relative mb-4 flex gap-2">
+        <form onSubmit={handleAdd} className="mb-4 flex flex-col gap-2 sm:flex-row">
+          <label htmlFor="dai-memory-input" className="sr-only">
+            Add a personal memory fact
+          </label>
           <input
+            id="dai-memory-input"
             type="text"
             value={newFact}
             onChange={(e) => setNewFact(e.target.value)}
-            placeholder="e.g. 'My preferred tech stack is TypeScript and Next.js'..."
-            className="min-w-0 flex-1 rounded-lg border border-gold/30 bg-black/50 px-3.5 py-2 font-body text-cream text-[16px] sm:text-[13.5px] placeholder-gold/35 focus:border-gold focus:outline-none"
+            placeholder="e.g. I work primarily in TypeScript and React"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-2)] px-3.5 text-[16px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--accent-border)] sm:text-[14px]"
           />
           <button
             type="submit"
             disabled={!newFact.trim()}
-            className="cursor-pointer rounded-lg border border-gold/40 bg-gold/20 px-4 py-2 font-display text-[12.5px] uppercase tracking-[0.14em] text-cream transition-colors hover:bg-gold/30 disabled:opacity-40"
+            className="btn-press h-11 shrink-0 cursor-pointer rounded-xl bg-[var(--accent)] px-4 text-[14px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Remember
           </button>
         </form>
 
-        {/* Facts List */}
-        <div className="scroll-gold relative flex-1 overflow-y-auto pr-1">
+        <div className="dai-scroll min-h-0 flex-1 overflow-y-auto pr-1">
           {facts.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-gold/25 p-6 text-center">
-              <p className="font-body text-[14px] italic text-muted">
-                No personal facts stored yet. You can manually enter facts above, or ask D'Ai in chat to remember details about you.
+            <div className="rounded-xl border border-dashed border-[var(--border-default)] p-6 text-center">
+              <p className="text-[14px] font-medium text-[var(--text-primary)]">
+                Nothing remembered yet
+              </p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                Add preferences above, or ask D’Ai during a chat to remember details for future sessions.
               </p>
             </div>
           ) : (
@@ -106,21 +125,32 @@ export function MemoryModal({ open, onClose }: Props) {
               {facts.map((fact, idx) => (
                 <li
                   key={idx}
-                  className="group flex items-start justify-between gap-3 rounded-lg border border-gold/20 bg-white/[0.02] p-3 transition-colors hover:border-gold/40 hover:bg-white/[0.04]"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-3.5 py-2.5"
                 >
-                  <div className="flex items-start gap-2.5">
-                    <span className="mt-1 text-[10px] text-gold">◆</span>
-                    <span className="font-body text-[13.5px] leading-relaxed text-[#ded4bf]">{fact}</span>
-                  </div>
+                  <span className="min-w-0 flex-1 text-[14px] leading-relaxed text-[var(--text-primary)]">
+                    {fact}
+                  </span>
                   <button
                     type="button"
                     onClick={() => handleRemove(idx)}
-                    className="cursor-pointer text-gold/30 opacity-75 transition-all hover:text-rose-400 group-hover:opacity-100"
+                    className="btn-press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-[var(--status-danger-soft)] hover:text-[var(--status-danger)]"
                     title="Remove fact"
                     aria-label="Remove fact"
                   >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                      <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="M6 6l1 14h10l1-14" />
                     </svg>
                   </button>
                 </li>
@@ -129,20 +159,21 @@ export function MemoryModal({ open, onClose }: Props) {
           )}
         </div>
 
-        {/* Footer */}
         {facts.length > 0 && (
-          <div className="relative mt-4 flex items-center justify-between border-t border-gold/20 pt-3">
-            <span className="font-body text-[11.5px] text-muted">Silently informs reasoning as subtle background context</span>
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
+            <span className="text-[12.5px] text-[var(--text-muted)]">
+              Included silently as workspace context
+            </span>
             <button
               type="button"
               onClick={handleClear}
-              className="cursor-pointer font-display text-[11.5px] uppercase tracking-wider text-rose-400/80 transition-colors hover:text-rose-300"
+              className="btn-press min-h-[36px] cursor-pointer rounded-lg px-2.5 text-[13px] font-medium text-[var(--status-danger)] hover:bg-[var(--status-danger-soft)]"
             >
-              Clear All
+              Clear all
             </button>
           </div>
         )}
-      </Plate>
+      </div>
     </div>
   );
 }

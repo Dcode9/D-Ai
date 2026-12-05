@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { cn } from "../utils/cn";
 
 export type GradientMode = "idle" | "send" | "think" | "image" | "respond" | "final";
 
-/** Derive the gradient mood from the chat: send pulse, think, image, respond, then a final bloom. */
+/** Preserve exported state hook for compatibility without rendering purple-blue ambient blobs. */
 export function useGradientMode(messages: any[], state: string): GradientMode {
   const [pulse, setPulse] = useState<GradientMode | null>(null);
   const prevBusy = useRef(false);
@@ -18,7 +17,9 @@ export function useGradientMode(messages: any[], state: string): GradientMode {
       t = window.setTimeout(() => setPulse(null), 2200);
     }
     prevBusy.current = busy;
-    return () => { if (t) window.clearTimeout(t); };
+    return () => {
+      if (t) window.clearTimeout(t);
+    };
   }, [busy]);
   if (pulse === "send" && busy) return "send";
   if (!busy) return pulse === "final" ? "final" : "idle";
@@ -29,14 +30,7 @@ export function useGradientMode(messages: any[], state: string): GradientMode {
   return "think";
 }
 
-/** Soft gradient blobs behind the whole app. Colour, speed and glow follow the answer state. */
-export function Ambient({ mode, visible = true }: { mode: GradientMode; visible?: boolean }) {
-  return (
-    <div className={cn("ambient", `ambient--${mode}`, !visible && "ambient--off")} aria-hidden>
-      <div className="ambient__blob ambient__blob--a"><div className="ambient__core" /></div>
-      <div className="ambient__blob ambient__blob--b"><div className="ambient__core" /></div>
-      <div className="ambient__blob ambient__blob--c"><div className="ambient__core" /></div>
-      <div className="ambient__vignette" />
-    </div>
-  );
+/** Calm, distraction-free studio ground (no purple-blue AI blobs or glow filters). */
+export function Ambient(_props: { mode: GradientMode; visible?: boolean }) {
+  return null;
 }
