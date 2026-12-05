@@ -5,22 +5,21 @@ export type AuraState = "idle" | "thinking" | "answering";
 type Props = { state: AuraState; size?: number; className?: string; ring?: boolean };
 
 /**
- * Morphing grainy gradient blob. Purple-dominant while thinking,
- * gold-dominant while answering, calm when idle.
+ * Morphing grainy gradient orb in D'Ai's warm obsidian and burnished brass palette.
  */
 export function Aura({ state, size = 56, className, ring = true }: Props) {
   const palette =
     state === "thinking"
-      ? { "--c1": "#8a5bc4", "--c2": "#b8892f", "--c3": "#2c1a45" }
+      ? { "--c1": "#c9a86a", "--c2": "#8c6a32", "--c3": "#3d2f18" }
       : state === "answering"
-        ? { "--c1": "#d4ad5a", "--c2": "#7a49b8", "--c3": "#3a2a12" }
-        : { "--c1": "#6b3fa0", "--c2": "#c9a04a", "--c3": "#241a30" };
+        ? { "--c1": "#e8d3a0", "--c2": "#c9a04a", "--c3": "#47371b" }
+        : { "--c1": "#a68548", "--c2": "#c9a86a", "--c3": "#2c2418" };
 
   return (
     <div
       className={cn("aura", `aura--${state}`, className)}
       style={{ width: size, height: size, ...(palette as React.CSSProperties) }}
-      aria-hidden
+      aria-hidden="true"
     >
       <div className="aura__shape">
         <div className="aura__layer aura__layer--a" />
