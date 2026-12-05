@@ -1,652 +1,454 @@
+/* Hallmark · v2.0.0 · genre: modern-minimal · scope: app · redesign: full · theme: obsidian-ochre (custom) · signature: calm multi-provider AI studio workspace */
+/* Critique: replaced purple-blue aura blobs, ornate gold glows, serif body, and 104 token/accessibility fails with a calibrated warm-stone token system, Geist + Geist Mono typography, skeletal states, and instant focus rings */
+
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #1c1b1a;
-  --color-ink-2: #232220;
-  --color-gold: #c9a86a;
-  --color-gold-2: #e8d3a0;
-  --color-cream: #efe3c6;
-  --color-muted: #8f8574;
-  --color-plum: #6b3fa0;
-  --color-plum-2: #8a5bc4;
-  --color-amber: #c9a04a;
+  --color-canvas: #121211;
+  --color-surface: #191817;
+  --color-surface-2: #22211f;
+  --color-surface-3: #2c2a27;
+  --color-ink: #121211;
+  --color-ink-2: #191817;
+  --color-cream: #eae6df;
+  --color-muted: #a6a095;
+  --color-subtle: #857f75;
+  --color-gold: #c89b54;
+  --color-gold-2: #d6ad69;
+  --color-accent: #c89b54;
+  --color-accent-hover: #d6ad69;
+  --color-accent-ink: #121211;
+  --color-danger: #d96b6b;
+  --color-success: #63b387;
+  --color-info: #74a9c7;
 
-  --font-display: "Instrument Serif", "Times New Roman", serif;
-  --font-body: "Newsreader", Georgia, serif;
+  --font-display: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
   color-scheme: dark;
+
+  --bg-canvas: #121211;
+  --bg-surface: #191817;
+  --bg-surface-2: #22211f;
+  --bg-surface-3: #2c2a27;
+  --bg-code: #161514;
+  --bg-scrim: rgba(12, 12, 11, 0.76);
+  --bg-composer-fade: rgba(18, 18, 17, 0.96);
+  --bg-composer-fade-end: rgba(18, 18, 17, 0);
+
+  --text-primary: #eae6df;
+  --text-secondary: #a6a095;
+  --text-muted: #857f75;
+
+  --border-subtle: rgba(234, 230, 223, 0.08);
+  --border-default: rgba(234, 230, 223, 0.15);
+  --border-strong: rgba(234, 230, 223, 0.28);
+
+  --accent: #c89b54;
+  --accent-hover: #d6ad69;
+  --accent-ink: #121211;
+  --accent-soft: rgba(200, 155, 84, 0.12);
+  --accent-soft-hover: rgba(200, 155, 84, 0.2);
+  --accent-border: rgba(200, 155, 84, 0.36);
+
+  --status-danger: #d96b6b;
+  --status-danger-soft: rgba(217, 107, 107, 0.12);
+  --status-danger-border: rgba(217, 107, 107, 0.32);
+  --status-success: #63b387;
+  --status-success-soft: rgba(99, 179, 135, 0.12);
+  --status-info: #74a9c7;
+  --status-info-soft: rgba(116, 169, 199, 0.12);
+  --status-info-border: rgba(116, 169, 199, 0.3);
+
+  --shadow-overlay: 0 16px 40px rgba(8, 8, 7, 0.56);
+  --scrollbar-thumb: rgba(234, 230, 223, 0.18);
+  --scrollbar-thumb-hover: rgba(234, 230, 223, 0.32);
+  --skeleton-base: rgba(234, 230, 223, 0.06);
+  --skeleton-shine: rgba(234, 230, 223, 0.13);
+  --selection-bg: rgba(200, 155, 84, 0.28);
+  --table-row-alt: rgba(234, 230, 223, 0.02);
+  --img-outline: rgba(234, 230, 223, 0.1);
+
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-code: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
 }
 
 html,
-body,
-#root {
+body {
   height: 100%;
   height: 100dvh;
   margin: 0;
-  background: #1c1b1a;
-  color: #efe3c6;
-  font-family: var(--font-body);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  overflow-y: hidden;
+  scroll-padding-block-start: 64px;
 }
 
-/* ---------- ambient background blobs ---------- */
-.ambient-blob {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-  will-change: transform;
-  animation: drift var(--dur, 22s) ease-in-out infinite alternate;
-  animation-delay: var(--delay, 0s);
-}
-
-@keyframes drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(var(--dx, 30px), var(--dy, -20px), 0) scale(1.12);
-  }
-  100% {
-    transform: translate3d(calc(var(--dx, 30px) * -0.6), calc(var(--dy, -20px) * 0.8), 0) scale(0.96);
-  }
-}
-
-/* ---------- aura blob (thinking / answering) ---------- */
-.aura {
-  position: relative;
-  --c1: #7a49b8;
-  --c2: #c9a04a;
-  --c3: #2c1a45;
-  transition: --c1 1s ease, --c2 1s ease;
-}
-
-.aura__shape {
-  filter: url(#dai-mezz);
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  animation: morph 9s ease-in-out infinite, spin 26s linear infinite;
-  mask-image: radial-gradient(circle at 50% 50%, #000 42%, transparent 74%);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 42%, transparent 74%);
-}
-
-.aura--thinking .aura__shape {
-  animation: morph 4.5s ease-in-out infinite, spin 12s linear infinite, breathe 2.2s ease-in-out infinite;
-}
-
-.aura--answering .aura__shape {
-  animation: morph 7s ease-in-out infinite, spin 30s linear infinite reverse, breathe 5s ease-in-out infinite;
-}
-
-.aura__layer {
-  position: absolute;
-  inset: -20%;
-}
-
-.aura__layer--a {
-  background: radial-gradient(circle at 35% 35%, var(--c1) 0%, transparent 60%),
-    radial-gradient(circle at 70% 70%, var(--c3) 0%, transparent 55%);
-  animation: swirl 7s ease-in-out infinite alternate;
-}
-
-.aura__layer--b {
-  background: radial-gradient(circle at 65% 40%, var(--c2) 0%, transparent 55%);
-  opacity: 0.85;
-  animation: swirl 5s ease-in-out infinite alternate-reverse;
-}
-
-.aura__grain {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+#root {
   height: 100%;
-  opacity: 0.9;
+  height: 100dvh;
+  min-width: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
 
-.aura__ring {
-  position: absolute;
-  inset: 14%;
-  border-radius: 50%;
-  border: 1px solid rgba(201, 168, 106, 0.35);
-  animation: spin 14s linear infinite;
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--text-primary);
 }
 
-.aura__ring::before {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: #e8d3a0;
-  box-shadow: 0 0 8px 2px rgba(232, 211, 160, 0.6);
+/* ---------- Instant accessible focus ring ---------- */
+:where(button, a, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-@keyframes morph {
-  0%,
-  100% {
-    border-radius: 58% 42% 36% 64% / 56% 34% 66% 44%;
-  }
-  33% {
-    border-radius: 38% 62% 66% 34% / 46% 60% 40% 54%;
-  }
-  66% {
-    border-radius: 52% 48% 42% 58% / 64% 40% 60% 36%;
-  }
+:where(button, a, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+/* ---------- Skip link ---------- */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-border);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
-@keyframes breathe {
-  0%,
-  100% {
-    scale: 0.94;
-  }
-  50% {
-    scale: 1.08;
-  }
+.skip-link:focus-visible {
+  transform: translateY(0);
 }
 
-@keyframes swirl {
-  from {
-    transform: translate(-6%, -4%) rotate(0deg);
-  }
-  to {
-    transform: translate(6%, 5%) rotate(40deg);
-  }
+/* ---------- Tactile press state ---------- */
+.btn-press {
+  transition-property: transform, background-color, border-color, color, opacity;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
 }
 
-/* ---------- misc animations & styling ---------- */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.btn-press:not(:disabled):active {
+  transform: scale(0.96);
 }
 
-.rise {
-  animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+/* ---------- Chrome surfaces ---------- */
+.dai-header-bar {
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+.dai-composer-fade {
+  background: linear-gradient(
+    to top,
+    var(--bg-composer-fade) 68%,
+    var(--bg-composer-fade-end) 100%
+  );
 }
 
-.shimmer-text {
-  background: linear-gradient(90deg, #8f8574 0%, #efe3c6 50%, #8f8574 100%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 2.4s linear infinite;
+.dai-composer-shell {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  transition-property: border-color, background-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
 }
 
-/* Streaming gold pulse marker */
-@keyframes quill-glow {
-  0%, 100% {
-    transform: scale(0.9);
-    opacity: 0.75;
-    box-shadow: 0 0 6px 1px rgba(232, 211, 160, 0.5);
-  }
-  50% {
-    transform: scale(1.15);
-    opacity: 1;
-    box-shadow: 0 0 12px 3px rgba(232, 211, 160, 0.85);
-  }
+.dai-composer-shell[data-focused="true"] {
+  border-color: var(--accent-border);
 }
 
-.streaming-quill {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-left: 6px;
-  vertical-align: 0.05em;
-  border-radius: 50%;
-  background: #e8d3a0;
-  animation: quill-glow 1.1s ease-in-out infinite;
-}
-
-/* ---------- DISTINCT STAGE ANIMATIONS ---------- */
-
-/* 1. Thinking / Deliberation */
-@keyframes thought-pulse {
-  0%, 100% {
-    box-shadow: 0 0 10px 1px rgba(201, 168, 106, 0.15), inset 0 0 12px rgba(201, 168, 106, 0.06);
-    border-color: rgba(201, 168, 106, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 20px 4px rgba(232, 211, 160, 0.35), inset 0 0 18px rgba(201, 168, 106, 0.14);
-    border-color: rgba(232, 211, 160, 0.65);
-  }
-}
-
-.animate-thought-stage {
-  animation: thought-pulse 2.2s ease-in-out infinite;
-}
-
-/* 2. Web Search Radar Scan */
-@keyframes radar-sweep {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes search-ping-ring {
-  0% {
-    transform: scale(0.85);
-    opacity: 0.9;
-  }
-  75%, 100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-}
-
-.radar-sweep {
-  animation: radar-sweep 2.6s linear infinite;
-}
-
-.radar-ping {
-  animation: search-ping-ring 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-/* 3. Code Building / Blueprint Shimmer */
-@keyframes blueprint-draft {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.animate-blueprint {
-  background: linear-gradient(135deg, rgba(201, 168, 106, 0.1) 0%, rgba(232, 211, 160, 0.22) 50%, rgba(201, 168, 106, 0.08) 100%);
-  background-size: 200% 200%;
-  animation: blueprint-draft 3s ease infinite;
-}
-
-@keyframes code-spark {
-  0%, 100% {
-    opacity: 0.4;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-2px);
-    text-shadow: 0 0 10px rgba(232, 211, 160, 0.8);
-  }
-}
-
-.code-spark-text {
-  animation: code-spark 1.4s ease-in-out infinite;
-}
-
-/* 4. Image Synthesis Bloom */
-@keyframes aperture-bloom {
-  0%, 100% {
-    filter: drop-shadow(0 0 8px rgba(122, 73, 184, 0.4)) drop-shadow(0 0 16px rgba(201, 160, 74, 0.3));
-    transform: scale(0.97);
-  }
-  50% {
-    filter: drop-shadow(0 0 20px rgba(122, 73, 184, 0.75)) drop-shadow(0 0 30px rgba(201, 160, 74, 0.6));
-    transform: scale(1.03);
-  }
-}
-
-.animate-aperture-bloom {
-  animation: aperture-bloom 3s ease-in-out infinite;
-}
-
-/* ---------- SIGNATURE SIDEBAR DOUBLE-RAIL FRAME UTILITIES ---------- */
-.dai-sidebar-frame {
-  position: relative;
-  background-color: rgba(35, 34, 32, 0.96);
-}
-
-.dai-sidebar-frame::before {
-  content: "";
-  position: absolute;
-  inset: 12px;
-  border: 1px solid rgba(201, 168, 106, 0.4);
-  pointer-events: none;
-  z-index: 10;
-}
-
-.dai-sidebar-frame::after {
-  content: "";
-  position: absolute;
-  inset: 15px;
-  border: 1px solid rgba(201, 168, 106, 0.15);
-  pointer-events: none;
-  z-index: 10;
-}
-
-.scroll-gold {
+/* ---------- Scrollbars ---------- */
+.dai-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(201, 168, 106, 0.35) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+  overscroll-behavior: contain;
 }
-.scroll-gold::-webkit-scrollbar {
+
+.dai-scroll::-webkit-scrollbar {
   width: 6px;
-}
-.scroll-gold::-webkit-scrollbar-thumb {
-  background: rgba(201, 168, 106, 0.35);
-  border-radius: 3px;
+  height: 6px;
 }
 
-.title-glow {
-  text-shadow: 0 0 22px rgba(239, 227, 198, 0.35), 0 0 2px rgba(239, 227, 198, 0.6);
+.dai-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.frame-glow {
-  filter: drop-shadow(0 0 6px rgba(201, 168, 106, 0.35));
+.dai-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
 }
 
-input::placeholder {
-  color: #7f755f;
+.dai-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
 }
 
-/* ---------- D'Ai Ornate Markdown Prose Styling ---------- */
+/* ---------- Subtle entrance & skeletal loaders ---------- */
+@keyframes daiEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dai-enter {
+  animation: daiEnter var(--dur-base) var(--ease-out) both;
+}
+
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.dai-skeleton {
+  background-color: var(--skeleton-shine);
+  border-radius: 6px;
+  animation: skeletonPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes indicatorPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.dai-indicator-pulse {
+  animation: indicatorPulse 1.5s ease-in-out infinite;
+}
+
+/* ---------- Step timeline rail ---------- */
+.step-rail {
+  position: relative;
+  padding-left: 16px;
+}
+
+.step-rail::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background-color: var(--border-default);
+}
+
+/* ---------- Tabular numbers ---------- */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Image subtle outline ---------- */
+.dai-img-frame {
+  outline: 1px solid var(--img-outline);
+  outline-offset: -1px;
+}
+
+/* ---------- Editorial Markdown Prose ---------- */
 .dai-prose {
-  font-family: var(--font-body);
-  color: rgba(239, 227, 198, 0.95);
-  font-size: 18.5px;
-  line-height: 1.75;
-  font-weight: 300;
-  word-break: break-word;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  font-size: 1rem;
+  line-height: 1.65;
+  font-weight: 400;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+  min-width: 0;
 }
 
 .dai-prose > :first-child {
-  margin-top: 0 !important;
+  margin-top: 0;
 }
 
 .dai-prose > :last-child {
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
 }
 
 .dai-prose h1,
 .dai-prose h2,
 .dai-prose h3,
 .dai-prose h4 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0.03em;
-  color: #fff3d6;
-  margin-top: 1.3em;
-  margin-bottom: 0.45em;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
 }
 
 .dai-prose h1 {
-  font-size: 1.75em;
-  border-bottom: 1px solid rgba(201, 168, 106, 0.25);
-  padding-bottom: 0.2em;
+  font-size: 1.5rem;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .dai-prose h2 {
-  font-size: 1.45em;
-  color: #f4e7c9;
+  font-size: 1.25rem;
 }
 
 .dai-prose h3 {
-  font-size: 1.25em;
-  color: #e8d3a0;
+  font-size: 1.0625rem;
 }
 
 .dai-prose h4 {
-  font-size: 1.1em;
-  color: #c9a86a;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
 }
 
 .dai-prose p {
-  margin-top: 0.65em;
-  margin-bottom: 0.65em;
+  margin-top: 0.75em;
+  margin-bottom: 0.75em;
 }
 
 .dai-prose strong {
-  color: #fff2cf;
+  color: var(--text-primary);
   font-weight: 600;
 }
 
 .dai-prose em {
-  color: #e8d3a0;
+  color: var(--text-primary);
   font-style: italic;
 }
 
 .dai-prose ul {
-  list-style: none !important;
-  padding-left: 0.25rem;
-  margin: 0.8em 0;
-}
-
-.dai-prose ul > li {
-  position: relative;
-  padding-left: 1.6rem;
-  margin-bottom: 0.4em;
-}
-
-.dai-prose ul > li::before {
-  content: "◆";
-  position: absolute;
-  left: 0.35rem;
-  top: 0.2rem;
-  font-size: 0.52rem;
-  color: rgba(201, 168, 106, 0.85);
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin: 0.75em 0;
 }
 
 .dai-prose ol {
   list-style-type: decimal;
-  padding-left: 1.7rem;
-  margin: 0.8em 0;
+  padding-left: 1.5rem;
+  margin: 0.75em 0;
 }
 
-.dai-prose ol > li {
-  margin-bottom: 0.4em;
+.dai-prose li {
+  margin-bottom: 0.35em;
 }
 
-.dai-prose ol > li::marker {
-  color: rgba(201, 168, 106, 0.85);
-  font-family: monospace;
-  font-size: 0.85em;
+.dai-prose li::marker {
+  color: var(--text-muted);
 }
 
 .dai-prose blockquote {
   margin: 1em 0;
-  padding: 0.5em 1em 0.5em 1.25em;
-  border-left: 2px solid rgba(201, 168, 106, 0.65);
-  background: rgba(201, 168, 106, 0.05);
-  border-radius: 0 4px 4px 0;
-  color: rgba(239, 227, 198, 0.9);
-  font-style: italic;
+  padding: 0.5em 1em;
+  border-left: 2px solid var(--accent);
+  background-color: var(--bg-surface);
+  border-radius: 0 8px 8px 0;
+  color: var(--text-secondary);
 }
 
 .dai-prose a {
-  color: #e8d3a0;
+  color: var(--accent-hover);
   text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: rgba(201, 168, 106, 0.4);
-  transition: all 0.2s ease;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent-border);
+  transition-property: color, text-decoration-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
 }
 
-.dai-prose a:hover {
-  color: #fff3d6;
-  text-decoration-color: #e8d3a0;
-  text-shadow: 0 0 8px rgba(232, 211, 160, 0.4);
+@media (hover: hover) {
+  .dai-prose a:hover {
+    color: var(--text-primary);
+    text-decoration-color: var(--accent-hover);
+  }
 }
 
 .dai-prose code:not(pre code) {
-  font-family: monospace;
-  font-size: 0.88em;
-  padding: 0.15em 0.45em;
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(201, 168, 106, 0.35);
-  color: #e8d3a0;
+  font-family: var(--font-code);
+  font-size: 0.875em;
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .dai-prose hr {
   border: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(201, 168, 106, 0.45), transparent);
+  background-color: var(--border-subtle);
   margin: 1.5em 0;
 }
 
 .dai-prose table {
   width: 100%;
-  margin: 1.2em 0;
   border-collapse: collapse;
-  font-size: 0.95em;
+  font-size: 0.9375rem;
 }
 
 .dai-prose th,
 .dai-prose td {
-  border: 1px solid rgba(201, 168, 106, 0.25);
-  padding: 0.6em 0.9em;
-  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.65em 0.85em;
+  text-align: start;
 }
 
 .dai-prose th {
-  background: rgba(201, 168, 106, 0.08);
-  font-family: var(--font-display);
-  font-size: 1.1em;
-  color: #fff3d6;
-  border-bottom: 2px solid rgba(201, 168, 106, 0.45);
+  background-color: var(--bg-surface);
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-default);
 }
 
-.dai-prose tr:nth-child(even) {
-  background: rgba(255, 255, 255, 0.02);
+.dai-prose tbody tr:nth-child(even) {
+  background-color: var(--table-row-alt);
 }
 
-.scroll-gold::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .dai-enter,
+  .dai-skeleton,
+  .dai-indicator-pulse {
+    animation: none;
+  }
+
+  .skip-link,
+  .btn-press,
+  .dai-composer-shell,
+  .dai-prose a {
+    transition-duration: 0.01ms;
+  }
 }
-.scroll-gold::-webkit-scrollbar-track {
-  background: transparent;
-}
-.scroll-gold::-webkit-scrollbar-thumb {
-  background: rgba(201, 168, 106, 0.3);
-  border-radius: 9999px;
-}
-.scroll-gold::-webkit-scrollbar-thumb:hover {
-  background: rgba(201, 168, 106, 0.6);
-}
-
-
-
-/* Cards snap in instantly with a quick unfold instead of fading in slowly */
-@keyframes decode-in {
-  from { opacity: 0; transform: translateY(4px) scaleY(0.94); clip-path: inset(0 100% 0 0); }
-  to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
-}
-.decode-in { animation: decode-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: top; }
-@media (prefers-reduced-motion: reduce) { .decode-in { animation: none; } }
-.decode-in.animate-thought-stage { animation: decode-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both, thought-pulse 2.2s ease-in-out 0.22s infinite; }
-.decode-in.animate-aperture-bloom { animation: decode-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both, aperture-bloom 3s ease-in-out 0.22s infinite; }
-
-/* Step timeline: a gold rail with a node per step */
-.step-rail{position:relative;padding-left:20px}
-.step-rail::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:linear-gradient(to bottom,rgba(201,168,106,.55),rgba(201,168,106,.12))}
-.step-node{position:relative}
-.step-node::before{display:none}
-
-/* Ornate card corners: gold diamonds echo the SVG plate jewels */
-.ornate-card{position:relative}
-.ornate-card::before,.ornate-card::after{content:"";position:absolute;width:7px;height:7px;transform:rotate(45deg);background:#0b0a09;border:1px solid rgba(201,168,106,.85);z-index:2;pointer-events:none}
-.ornate-card::before{top:-4px;left:-4px}
-.ornate-card::after{bottom:-4px;right:-4px}
-.ornate-card pre{overflow-x:auto}
-
-/* Answer aura from the original D'Ai: a drifting aurora behind the reply while it streams, fading out once it settles. */
-@keyframes daiReveal { from { opacity: 0; filter: blur(8px); transform: translateY(3px); } to { opacity: 1; filter: none; transform: none; } }
-.dai-reveal { animation: daiReveal 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@keyframes auraBloom { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: none; } }
-@keyframes auroraDrift { 0%, 100% { transform: translate3d(-3%, -2%, 0) scale(1); opacity: 0.8; } 50% { transform: translate3d(4%, 3%, 0) scale(1.06); opacity: 1; } }
-@keyframes auraFade { from { opacity: 0.85; } to { opacity: 0; transform: scale(1.04); } }
-.dai-shell { position: relative; isolation: isolate; }
-.dai-shell::before { content: ""; position: absolute; inset: -12px -6px; z-index: -1; border-radius: 26px; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle at 18% 50%, rgba(56,189,248,0.26), transparent 42%), radial-gradient(circle at 50% 30%, rgba(167,139,250,0.26), transparent 38%), radial-gradient(circle at 82% 60%, rgba(201,168,106,0.30), transparent 38%);
-  filter: url(#dai-mezz); }
-.dai-shell.is-streaming { animation: auraBloom 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.dai-shell.is-streaming::before { animation: auroraDrift 5.5s ease-in-out infinite; }
-.dai-shell.is-settled::before { opacity: 0.85; animation: auraFade 1.25s ease forwards; }
-@media (prefers-reduced-motion: reduce) { .dai-reveal, .dai-shell.is-streaming, .dai-shell.is-streaming::before, .dai-shell.is-settled::before { animation: none; } .dai-shell.is-streaming::before { opacity: 0.6; } }
-
-/* ---------- state-driven gradients ---------- */
-@property --g1 { syntax: "<color>"; inherits: true; initial-value: #5f36a0; }
-@property --g2 { syntax: "<color>"; inherits: true; initial-value: #c9a04a; }
-.ambient { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
-  --g1: #5f36a0; --g2: #c9a04a; --amp: .5; --spd: 26s;
-  transition: --g1 .9s ease, --g2 .9s ease; }
-.ambient__blob { position: absolute; border-radius: 50%; will-change: transform; opacity: var(--amp);
-  animation: drift var(--spd) ease-in-out infinite alternate; transition: opacity .9s ease; }
-.ambient__blob--a { top: -12%; right: -22%; width: 520px; height: 520px;  --dx: -50px; --dy: 40px; }
-.ambient__blob--b { top: 46%; left: -26%; width: 470px; height: 470px;  --dx: 60px; --dy: -40px; animation-delay: -8s; }
-.ambient__blob--c { bottom: -16%; right: -14%; width: 440px; height: 440px;  --dx: -40px; --dy: -50px; animation-delay: -14s; }
-.ambient__vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(0,0,0,.5) 100%); }
-.ambient--idle { --amp: .5; }
-.ambient--send { --g1: #d4ad5a; --g2: #ffe9b0; --amp: .62; --spd: 2.2s; }
-.ambient--think { --g1: #7a49d8; --g2: #3d5bd6; --amp: .55; --spd: 6s; }
-.ambient--respond { --g1: #c9a04a; --g2: #7a49b8; --amp: .5; --spd: 11s; }
-.ambient--final { --g1: #ffd98a; --g2: #c9a04a; --amp: .68; --spd: 16s; }
-@media (prefers-reduced-motion: reduce) { .ambient__blob { animation: none; } }
-
-/* ---------- old-style image generation card ---------- */
-@keyframes imgFloat { 0% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-50px) scale(1.1); } 66% { transform: translate(-20px,20px) scale(.9); } 100% { transform: translate(0,0) scale(1); } }
-.gen-card { position: relative; overflow: hidden; border-radius: 24px; border: 1px solid rgba(212,173,90,.35); background: #12100c; width: 100%; max-width: 420px; box-shadow: 0 8px 36px rgba(0,0,0,.55), 0 0 40px rgba(122,73,184,.15); }
-.gen-card__blob { position: absolute; width: 230px; height: 230px; border-radius: 50%; filter: blur(40px); opacity: .6; animation: imgFloat 3.2s ease-in-out infinite alternate; will-change: transform; }
-.gen-card__rect { mix-blend-mode: screen; transition: stroke-dashoffset .4s linear; }
-.gen-card__status { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; color: #fff; font-family: inherit; font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; opacity: .75; text-shadow: 0 2px 4px rgba(0,0,0,.8); z-index: 3; }
-
-.ambient__blob--a .ambient__core { background: radial-gradient(circle, var(--g1) 0%, var(--g1) 26%, transparent 66%); }
-.ambient__blob--b .ambient__core { background: radial-gradient(circle, var(--g2) 0%, var(--g2) 26%, transparent 66%); }
-.ambient__blob--c .ambient__core { background: radial-gradient(circle, var(--g1) 0%, var(--g1) 26%, transparent 66%); }
-.ambient__core { position: absolute; inset: 12%; border-radius: 50%; filter: url(#dai-mezz); }
-.ambient--image { --g1: #5f36a0; --g2: #c9a04a; --amp: .5; }
-.ambient--image .ambient__blob { animation-play-state: paused; }
-.gen-card__blob { filter: none; }
-.gen-card__core { position: absolute; inset: 0; border-radius: 50%; filter: url(#dai-mezz); }
-
-/* blobs live on the home screen only; they fade once a message is sent */
-.ambient { transition: opacity .5s ease, visibility 0s linear 0s; }
-.ambient--off { opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s; }
-.ambient--off .ambient__blob { animation-play-state: paused; }
-
-/* mezzotint glass behind the top bar and the message box */
-.dai-glass-top, .dai-glass-box { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-@supports (backdrop-filter: url(#dai-mezz)) {
-  .dai-glass-top, .dai-glass-box { -webkit-backdrop-filter: url(#dai-mezz) blur(6px); backdrop-filter: url(#dai-mezz) blur(6px); }
-}
-.dai-glass-top { background: linear-gradient(to bottom, rgba(10,9,8,.72), rgba(10,9,8,.38)); }
-.dai-glass-bottom { background: linear-gradient(to top, rgba(10,9,8,.7), rgba(10,9,8,.0)); }
-.dai-glass-box { background: rgba(29,27,23,.55); }
-
-/* Answer reveal: fast swipe down, applied once the block's markdown is complete */
-@keyframes daiSwipe { from { clip-path: inset(0 0 100% 0); transform: translateY(-6px); opacity: 0.4; } to { clip-path: inset(0 0 0 0); transform: translateY(0); opacity: 1; } }
-.dai-swipe { animation: daiSwipe 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-@media (prefers-reduced-motion: reduce) { .dai-swipe { animation: none; } }
-.dai-shell, .dai-shell::before { display: contents; content: none; animation: none; }
-.streaming-quill { display: none !important; }

@@ -14,16 +14,26 @@ type Props = {
   memoryCount?: number;
 };
 
-const fmt = (ts: number) => {
-  const d = new Date(ts);
-  const now = new Date();
-  const sameDay = d.toDateString() === now.toDateString();
-  return sameDay
-    ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
-    : d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-};
+const IC = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.75,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+} as const;
 
-export function HistoryDrawer({ open, onClose, conversations, activeId, onOpen, onDelete, onNewChat, onMemory, memoryCount = 0 }: Props) {
+export function HistoryDrawer({
+  open,
+  onClose,
+  conversations,
+  activeId,
+  onOpen,
+  onDelete,
+  onNewChat,
+  onMemory,
+  memoryCount = 0,
+}: Props) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredConversations = useMemo(() => {
@@ -47,7 +57,16 @@ export function HistoryDrawer({ open, onClose, conversations, activeId, onOpen, 
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
       .forEach((c) => {
         const t = c.createdAt || 0;
-        const g = t >= startToday ? "Today" : t >= startToday - day ? "Yesterday" : t >= startToday - 7 * day ? "Previous 7 days" : t >= startToday - 30 * day ? "Previous 30 days" : "Older";
+        const g =
+          t >= startToday
+            ? "Today"
+            : t >= startToday - day
+              ? "Yesterday"
+              : t >= startToday - 7 * day
+                ? "Previous 7 days"
+                : t >= startToday - 30 * day
+                  ? "Previous 30 days"
+                  : "Older";
         map.set(g, [...(map.get(g) || []), c]);
       });
     return order.filter((g) => map.has(g)).map((g) => ({ label: g, items: map.get(g)! }));
@@ -57,88 +76,138 @@ export function HistoryDrawer({ open, onClose, conversations, activeId, onOpen, 
     <>
       <div
         className={cn(
-          "absolute inset-0 z-30 bg-black/55 backdrop-blur-[2px] transition-opacity duration-300",
+          "fixed inset-0 z-30 bg-[var(--bg-scrim)] transition-opacity duration-200",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
         onClick={onClose}
+        aria-hidden="true"
       />
       <aside
+        aria-label="Chat history"
+        aria-hidden={!open}
         className={cn(
-          "absolute left-0 top-0 z-40 flex h-full w-[min(330px,86vw)] flex-col border-r border-gold/20 bg-[#17150f] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-[8px_0_40px_rgba(0,0,0,.6)] transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)]",
+          "fixed left-0 top-0 z-40 flex h-full w-[min(320px,88vw)] flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-[var(--shadow-overlay)] transition-transform duration-200 ease-[var(--ease-out)]",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
         <div className="flex items-center gap-2 px-3 pb-2 pt-3">
-          <div className="relative flex min-w-0 flex-1 items-center rounded-xl border border-white/10 bg-white/[.05] transition-colors focus-within:border-gold/50">
-            <svg className="ml-3 h-4 w-4 shrink-0 text-cream/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <div className="relative flex min-w-0 flex-1 items-center rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface-2)] focus-within:border-[var(--accent-border)]">
+            <svg
+              className="ml-3 h-4 w-4 shrink-0 text-[var(--text-muted)]"
+              viewBox="0 0 24 24"
+              {...IC}
+            >
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
+            <label htmlFor="dai-history-search" className="sr-only">
+              Search chats
+            </label>
             <input
+              id="dai-history-search"
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search chats"
-              className="h-10 w-full bg-transparent px-2.5 font-body text-[15px] text-cream outline-none placeholder:text-muted/70"
+              placeholder="Search chats…"
+              className="h-11 w-full bg-transparent px-2.5 text-[16px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] sm:text-[14px]"
             />
             {searchQuery && (
-              <button type="button" onClick={() => setSearchQuery("")} className="mr-2.5 cursor-pointer text-cream/50 hover:text-cream" aria-label="Clear search">
-                ✕
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="btn-press mr-1 flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                aria-label="Clear search"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" {...IC}>
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
               </button>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-cream/60 transition-all hover:bg-white/[.07] hover:text-cream active:scale-90"
+            aria-label="Close history"
+            className="btn-press flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" {...IC}>
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </div>
 
         {onNewChat && (
           <button
             type="button"
-            onClick={() => { try { navigator.vibrate?.(8); } catch {} onNewChat(); onClose(); }}
-            className="mx-3 mb-2 flex h-11 cursor-pointer items-center gap-3 rounded-xl px-3 font-body text-[15.5px] text-cream transition-all hover:bg-white/[.07] active:scale-[0.98]"
+            onClick={() => {
+              try {
+                navigator.vibrate?.(8);
+              } catch {}
+              onNewChat();
+              onClose();
+            }}
+            className="btn-press mx-3 mb-2 flex h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-3.5 text-[14.5px] font-medium text-[var(--text-primary)] hover:border-[var(--border-default)] hover:bg-[var(--bg-surface-3)]"
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-            New chat
+            <svg width="17" height="17" viewBox="0 0 24 24" {...IC}>
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span>New chat</span>
           </button>
         )}
 
-        <div className="scroll-gold min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+        <div className="dai-scroll min-h-0 flex-1 overflow-y-auto px-2 pb-4">
           {conversations.length === 0 && (
-            <p className="px-3 pt-4 font-body text-[14.5px] leading-relaxed text-muted">No chats yet. Your conversations with D’Ai will show up here.</p>
+            <div className="mx-2 mt-4 rounded-xl border border-dashed border-[var(--border-default)] p-4">
+              <p className="text-[14px] font-medium text-[var(--text-primary)]">No saved chats yet</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                Start a conversation in the workspace and your history will appear here.
+              </p>
+            </div>
           )}
           {conversations.length > 0 && filteredConversations.length === 0 && (
-            <p className="px-3 pt-4 font-body text-[14px] leading-relaxed text-muted">No chats matching “{searchQuery}”.</p>
+            <p className="px-3 pt-4 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+              No chats matching “{searchQuery}”.
+            </p>
           )}
 
           {groups.map((g) => (
-            <div key={g.label} className="mb-2">
-              <div className="px-3 pb-1 pt-3 font-body text-[12px] font-medium tracking-wide text-muted">{g.label}</div>
-              <ul>
+            <div key={g.label} className="mb-3">
+              <div className="px-3 pb-1.5 pt-2 text-[12px] font-medium text-[var(--text-muted)]">
+                {g.label}
+              </div>
+              <ul className="space-y-0.5">
                 {g.items.map((c) => (
                   <li key={c.id} className="group relative">
                     <button
                       type="button"
-                      onClick={() => { onOpen(c.id); onClose(); }}
+                      onClick={() => {
+                        onOpen(c.id);
+                        onClose();
+                      }}
                       className={cn(
-                        "block w-full cursor-pointer rounded-xl px-3 py-2.5 pr-10 text-left transition-colors active:bg-white/[.1]",
-                        c.id === activeId ? "bg-white/[.09]" : "hover:bg-white/[.05]",
+                        "btn-press block min-h-[44px] w-full cursor-pointer rounded-xl px-3 py-2.5 pr-12 text-left text-[14px]",
+                        c.id === activeId
+                          ? "bg-[var(--bg-surface-3)] font-medium text-[var(--text-primary)]"
+                          : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-2)] hover:text-[var(--text-primary)]",
                       )}
                     >
-                      <span className="line-clamp-1 font-body text-[15px] text-cream">{c.title || "New chat"}</span>
+                      <span className="line-clamp-1">{c.title || "New chat"}</span>
                     </button>
                     <button
                       type="button"
-                      aria-label="Delete chat"
-                      onClick={(e) => { e.stopPropagation(); onDelete(c.id); }}
-                      className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-cream/30 transition-colors hover:bg-white/[.08] hover:text-rose-300 md:text-transparent md:group-hover:text-cream/50"
+                      aria-label={`Delete ${c.title || "chat"}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDelete(c.id);
+                      }}
+                      className="btn-press absolute right-0.5 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-[var(--status-danger-soft)] hover:text-[var(--status-danger)] md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></svg>
+                      <svg width="15" height="15" viewBox="0 0 24 24" {...IC}>
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4h8v2" />
+                        <path d="M6 6l1 14h10l1-14" />
+                      </svg>
                     </button>
                   </li>
                 ))}
@@ -146,15 +215,26 @@ export function HistoryDrawer({ open, onClose, conversations, activeId, onOpen, 
             </div>
           ))}
         </div>
+
         {onMemory && (
-          <button
-            type="button"
-            onClick={() => { try { navigator.vibrate?.(8); } catch {} onMemory(); onClose(); }}
-            className="mx-3 mb-3 mt-1 flex h-12 shrink-0 cursor-pointer items-center justify-between rounded-xl border border-white/10 px-4 font-body text-[15px] text-cream/85 transition-colors hover:bg-white/[.06] active:scale-[.98]"
-          >
-            <span>Memory</span>
-            <span className="text-[13px] text-gold/80">{memoryCount > 0 ? `${memoryCount} saved` : "Manage"}</span>
-          </button>
+          <div className="border-t border-[var(--border-subtle)] p-3">
+            <button
+              type="button"
+              onClick={() => {
+                try {
+                  navigator.vibrate?.(8);
+                } catch {}
+                onMemory();
+                onClose();
+              }}
+              className="btn-press flex h-11 w-full cursor-pointer items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-3.5 text-[14px] text-[var(--text-primary)] hover:border-[var(--border-default)]"
+            >
+              <span className="font-medium">Personal memory</span>
+              <span className="tabular-nums font-mono text-[12.5px] text-[var(--accent-hover)]">
+                {memoryCount > 0 ? `${memoryCount} saved` : "Manage"}
+              </span>
+            </button>
+          </div>
         )}
       </aside>
     </>

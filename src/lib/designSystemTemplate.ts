@@ -1,28 +1,25 @@
 /**
- * D-Ai Regal Ornate Design System for Sandboxed Code Studio & In-Chat Direct Previews.
- * Injected into HTML sandboxes so any output adheres seamlessly to D-Ai's visual philosophy.
+ * D'Ai Sandboxed Preview Design System for Code Studio & In-Chat Previews.
  */
 
 export const DAI_DESIGN_SYSTEM_CSS = `
-  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap');
 
   :root {
-    --ink: #1c1b1a;
-    --ink-2: #232220;
-    --ink-3: #141312;
-    --gold: #c9a86a;
-    --gold-2: #e8d3a0;
-    --gold-bright: #ffd98a;
-    --cream: #efe3c6;
-    --cream-soft: #dcd0b3;
-    --muted: #8f8574;
-    --plum: #6b3fa0;
-    --plum-2: #8a5bc4;
-    --amber: #c9a04a;
-    --font-display: 'Instrument Serif', Georgia, serif;
-    --font-body: 'Newsreader', Garamond, serif;
-    --font-sans: 'Inter', system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --bg-canvas: #121211;
+    --bg-surface: #191817;
+    --bg-surface-2: #22211f;
+    --text-primary: #eae6df;
+    --text-secondary: #a6a095;
+    --text-muted: #857f75;
+    --border-subtle: rgba(234, 230, 223, 0.08);
+    --border-default: rgba(234, 230, 223, 0.16);
+    --accent: #c89b54;
+    --accent-hover: #d6ad69;
+    --accent-ink: #121211;
+    --accent-soft: rgba(200, 155, 84, 0.12);
+    --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
   * {
@@ -31,178 +28,127 @@ export const DAI_DESIGN_SYSTEM_CSS = `
     padding: 0;
   }
 
-  body {
-    background-color: var(--ink);
-    color: var(--cream);
-    font-family: var(--font-body);
+  html, body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    padding: 1.25rem;
-    overflow-x: auto;
+    overflow-x: clip;
   }
 
-  /* Typography */
+  body {
+    padding: 1.25rem;
+  }
+
   h1, h2, h3, .dai-display {
-    font-family: var(--font-display);
-    color: var(--cream);
-    font-weight: 400;
-    letter-spacing: 0.02em;
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    font-weight: 600;
+    letter-spacing: -0.02em;
     line-height: 1.2;
   }
-  h1 { font-size: 2.2rem; }
-  h2 { font-size: 1.7rem; }
-  h3 { font-size: 1.35rem; }
+  h1 { font-size: 1.85rem; }
+  h2 { font-size: 1.45rem; }
+  h3 { font-size: 1.15rem; }
 
   p, span, label {
-    color: var(--cream-soft);
+    color: var(--text-secondary);
   }
 
   code, pre, .dai-mono {
     font-family: var(--font-mono);
   }
 
-  /* Predesigned D-Ai Components */
-  
-  /* 1. Ornate Buttons */
+  :where(button, a, input, textarea, select):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .dai-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.55rem 1.25rem;
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--cream);
-    background: linear-gradient(135deg, rgba(201,168,106,0.18), rgba(201,168,106,0.06));
-    border: 1px solid rgba(201,168,106,0.5);
-    border-radius: 4px;
+    min-height: 44px;
+    padding: 0.6rem 1.15rem;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--accent-ink);
+    background-color: var(--accent);
+    border: 1px solid transparent;
+    border-radius: 10px;
     cursor: pointer;
-    position: relative;
-    transition: all 0.25s ease;
     text-decoration: none;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
-  }
-  .dai-btn::after {
-    content: '';
-    position: absolute;
-    inset: 2px;
-    border: 1px solid rgba(201,168,106,0.2);
-    border-radius: 2px;
-    pointer-events: none;
+    transition: transform 150ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms ease-out, border-color 150ms ease-out;
   }
   .dai-btn:hover {
-    background: linear-gradient(135deg, rgba(201,168,106,0.3), rgba(201,168,106,0.15));
-    border-color: var(--gold-2);
-    color: #fff6e0;
-    box-shadow: 0 0 16px rgba(201,168,106,0.35);
-    transform: translateY(-1px);
+    background-color: var(--accent-hover);
   }
   .dai-btn:active {
-    transform: translateY(0);
+    transform: scale(0.96);
   }
 
   .dai-btn-secondary {
-    background: rgba(255,255,255,0.03);
-    border-color: rgba(201,168,106,0.25);
-    color: var(--gold-2);
+    background-color: var(--bg-surface-2);
+    border-color: var(--border-default);
+    color: var(--text-primary);
   }
   .dai-btn-secondary:hover {
-    background: rgba(201,168,106,0.1);
-    border-color: rgba(201,168,106,0.5);
+    background-color: var(--bg-surface);
+    border-color: var(--accent);
   }
 
-  /* 2. Ornate Cards */
   .dai-card {
-    background: var(--ink-2);
-    border: 1px solid rgba(201,168,106,0.35);
-    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
     padding: 1.5rem;
-    position: relative;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.45);
-  }
-  .dai-card::before {
-    content: '';
-    position: absolute;
-    inset: 4px;
-    border: 1px solid rgba(201,168,106,0.12);
-    border-radius: 5px;
-    pointer-events: none;
   }
 
-  /* 3. Inputs & Forms */
   .dai-input, .dai-textarea, .dai-select {
     width: 100%;
-    background: rgba(0,0,0,0.45);
-    border: 1px solid rgba(201,168,106,0.35);
-    border-radius: 4px;
+    min-height: 44px;
+    background-color: var(--bg-surface-2);
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
     padding: 0.6rem 0.9rem;
-    color: var(--cream);
-    font-family: var(--font-body);
-    font-size: 1.05rem;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 150ms ease-out;
   }
   .dai-input:focus, .dai-textarea:focus, .dai-select:focus {
-    border-color: var(--gold);
-    box-shadow: 0 0 12px rgba(201,168,106,0.25);
-  }
-  .dai-input::placeholder {
-    color: rgba(143,133,116,0.6);
-    font-style: italic;
+    border-color: var(--accent);
   }
 
-  /* 4. Badges & Pills */
   .dai-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.2rem 0.6rem;
+    padding: 0.2rem 0.65rem;
     border-radius: 9999px;
-    font-family: var(--font-display);
-    font-size: 0.82rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    background: rgba(201,168,106,0.12);
-    border: 1px solid rgba(201,168,106,0.3);
-    color: var(--gold-2);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    background-color: var(--accent-soft);
+    border: 1px solid rgba(200, 155, 84, 0.36);
+    color: var(--accent-hover);
   }
 
-  /* 5. Ornate Divider */
   .dai-divider {
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(201,168,106,0.5), transparent);
+    background-color: var(--border-subtle);
     margin: 1.25rem 0;
     border: none;
   }
-
-  /* Scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-  ::-webkit-scrollbar-track {
-    background: rgba(0,0,0,0.2);
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(201,168,106,0.35);
-    border-radius: 3px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(201,168,106,0.6);
-  }
 `;
 
-/**
- * Wraps raw HTML or snippet into a full, self-contained, beautifully styled document
- * incorporating D-Ai's design philosophy so live previews always look stunning.
- */
 export function wrapCodeInDaiSandboxedHtml(rawCode: string): string {
   const trimmed = rawCode.trim();
 
-  // If it's already a full HTML document with its own head, inject our design system gently
   if (/<html[\s>]/i.test(trimmed)) {
     if (/<head[\s>]/i.test(trimmed)) {
       return trimmed.replace(
@@ -213,13 +159,12 @@ export function wrapCodeInDaiSandboxedHtml(rawCode: string): string {
     return `<!DOCTYPE html>\n<html><head><style id="dai-theme">${DAI_DESIGN_SYSTEM_CSS}</style></head>${trimmed}</html>`;
   }
 
-  // If it's an HTML/JS/CSS snippet, construct a full regal D-Ai webpage wrapper
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>D'Ai Output Preview</title>
+  <title>D’Ai Output Preview</title>
   <style>
 ${DAI_DESIGN_SYSTEM_CSS}
   </style>
